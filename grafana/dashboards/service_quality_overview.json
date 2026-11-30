@@ -1,0 +1,95 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Средняя оценка качества по критериям",
+      "type": "barchart",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "type": "mysql",
+        "uid": "MySQL SportClub"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT sc.title AS criterion, ROUND(AVG(sr.score), 2) AS avg_score FROM survey_responses sr JOIN survey_criteria sc ON sc.id = sr.criterion_id GROUP BY sc.id, sc.title ORDER BY avg_score DESC;",
+          "format": "table",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Рейтинг компетентности сотрудников (%)",
+      "type": "table",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "datasource": {
+        "type": "mysql",
+        "uid": "MySQL SportClub"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT e.full_name AS employee, e.role_name AS role, c.name AS club, ecs.weighted_score, ecs.rating_rank FROM employee_competency_scores ecs JOIN employees e ON e.id = ecs.employee_id JOIN clubs c ON c.id = e.club_id ORDER BY ecs.rating_rank ASC, ecs.weighted_score DESC;",
+          "format": "table",
+          "refId": "A"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Динамика оценок клиентов по дням",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 8
+      },
+      "datasource": {
+        "type": "mysql",
+        "uid": "MySQL SportClub"
+      },
+      "targets": [
+        {
+          "rawSql": "SELECT DATE(submitted_at) AS time, ROUND(AVG(score), 2) AS avg_score FROM survey_responses GROUP BY DATE(submitted_at) ORDER BY time ASC;",
+          "format": "time_series",
+          "refId": "A"
+        }
+      ]
+    }
+  ],
+  "schemaVersion": 39,
+  "style": "dark",
+  "tags": [
+    "sportclub",
+    "service-quality",
+    "vkr"
+  ],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "title": "Service Quality Overview",
+  "uid": "sc-quality-overview",
+  "version": 1
+}
